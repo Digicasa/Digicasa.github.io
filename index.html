@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" dir="ltr" id="rootHtml">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,43 +7,78 @@
 <meta name="monetag" content="2316c2d0064e3e413781673f758d1db9">
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <style>
-body{margin:0;min-height:100vh;padding:20px;display:grid;place-items:center;background:#f5f7ff;font-family:sans-serif;color:#202538}
-.app{width:min(100%,420px);padding:24px;background:#fff;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.08)}
-h1{text-align:center;margin:0 0 10px;font-size:1.5rem}
+body{margin:0;min-height:100vh;padding:20px;display:grid;place-items:center;background:#f5f7ff;font-family:system-ui,sans-serif;color:#202538}
+.app{width:min(100%,420px);padding:24px;background:#fff;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.08);position:relative}
+.lang{position:absolute;top:14px;right:14px;border:1px solid #d9deea;background:#f7f8fc;border-radius:8px;padding:4px 8px;font-size:13px;cursor:pointer}
+h1{text-align:center;margin:0 0 14px;font-size:1.45rem}
 textarea{width:100%;min-height:90px;padding:12px;border:1px solid #ccc;border-radius:10px;font-size:16px;box-sizing:border-box}
-.preview{margin:20px 0;padding:16px;display:grid;place-items:center;background:#f7f8fc;border-radius:14px;min-height:240px}
-button{width:100%;padding:14px;border:0;border-radius:12px;background:#5368df;color:#fff;font-weight:bold;font-size:1rem}
-button:disabled{opacity:.5}
+.preview{margin:18px 0;padding:16px;display:grid;place-items:center;background:#f7f8fc;border-radius:14px;min-height:230px}
+button.save{width:100%;padding:14px;border:0;border-radius:12px;background:#5368df;color:#fff;font-weight:bold;font-size:1rem;cursor:pointer}
+button.save:disabled{opacity:.5}
 </style>
 </head>
 <body>
 <main class="app">
-<h1>Mon QR Code</h1>
-<textarea id="content" placeholder="Colle ton lien...">https://exemple.com</textarea>
-<section class="preview"><div id="qrcode"></div></section>
-<button id="saveBtn" type="button">Enregistrer PNG</button>
+  <button class="lang" id="langBtn" type="button">عربي</button>
+  <h1 id="title">Mon QR Code</h1>
+  <textarea id="content" placeholder="Colle ton lien ou texte...">https://exemple.com</textarea>
+  <section class="preview"><div id="qrcode"></div></section>
+  <button class="save" id="saveBtn" type="button">Enregistrer PNG</button>
 </main>
+
 <script>
+const i18n = {
+  fr: { title:"Mon QR Code", ph:"Colle ton lien ou texte...", save:"Enregistrer PNG", btn:"عربي", dir:"ltr" },
+  ar: { title:"رمز QR الخاص بي", ph:"الصق الرابط أو النص هنا...", save:"تحميل PNG", btn:"Français", dir:"rtl" }
+};
+let lang = 'fr';
+const root = document.getElementById('rootHtml');
+const title = document.getElementById('title');
+const t = document.getElementById('content');
+const b = document.getElementById('saveBtn');
+const q = document.getElementById('qrcode');
+const langBtn = document.getElementById('langBtn');
+
 qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
-const t=document.getElementById('content'),q=document.getElementById('qrcode'),b=document.getElementById('saveBtn');
+
+function applyLang(){
+  const d = i18n[lang];
+  root.dir = d.dir;
+  root.lang = lang;
+  title.textContent = d.title;
+  t.placeholder = d.ph;
+  b.textContent = d.save;
+  langBtn.textContent = d.btn;
+  go();
+}
+
 function go(){
-  const v=t.value.trim(); q.innerHTML=''; b.disabled=!v;
+  const v = t.value.trim();
+  q.innerHTML = '';
+  b.disabled = !v;
   if(!v) return;
-  const qr=qrcode(0,'M'); qr.addData(v); qr.make();
-  const n=qr.getModuleCount(), size=220, pad=16, cell=(size-pad*2)/n;
-  const cv=document.createElement('canvas'); cv.width=size; cv.height=size;
-  const ctx=cv.getContext('2d');
-  ctx.fillStyle='#fff'; ctx.fillRect(0,0,size,size);
-  ctx.fillStyle='#000';
-  for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(qr.isDark(r,c)) ctx.fillRect(Math.floor(pad+c*cell),Math.floor(pad+r*cell),Math.ceil(cell),Math.ceil(cell));
+  const qr = qrcode(0, 'M');
+  qr.addData(v);
+  qr.make();
+  const n = qr.getModuleCount(), size = 220, pad = 16, cell = (size - pad*2) / n;
+  const cv = document.createElement('canvas');
+  cv.width = size; cv.height = size;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0,0,size,size);
+  ctx.fillStyle = '#000';
+  for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(qr.isDark(r,c))
+    ctx.fillRect(Math.floor(pad + c*cell), Math.floor(pad + r*cell), Math.ceil(cell), Math.ceil(cell));
   q.appendChild(cv);
 }
-t.addEventListener('input',go);
-b.addEventListener('click',()=>{
-  const c=q.querySelector('canvas'); if(!c)return;
-  const a=document.createElement('a'); a.download='qr.png'; a.href=c.toDataURL('image/png'); a.click();
+
+langBtn.addEventListener('click', () => { lang = (lang === 'fr') ? 'ar' : 'fr'; applyLang(); });
+t.addEventListener('input', go);
+b.addEventListener('click', () => {
+  const c = q.querySelector('canvas'); if(!c) return;
+  const a = document.createElement('a'); a.download = 'qr.png'; a.href = c.toDataURL('image/png'); a.click();
 });
-go();
+
+applyLang();
 </script>
 <script>(function(s){s.dataset.zone='12516210',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
 </body>

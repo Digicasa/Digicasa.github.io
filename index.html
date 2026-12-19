@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="fr" dir="ltr" id="rootHtml">
+<html lang="en" dir="ltr" id="rootHtml">
 <head>
 <meta charset="utf-8">
 <script>(function(s){s.dataset.zone='12526288',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mon QR Code</title>
+<title>My QR Code</title>
 <meta name="monetag" content="2316c2d0064e3e413781673f758d1db9">
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <style>
@@ -20,18 +20,18 @@ button.save:disabled{opacity:.5}
 </head>
 <body>
 <main class="app">
-  <button class="lang" id="langBtn" type="button">EN</button>
-  <h1 id="title">Mon QR Code</h1>
-  <textarea id="content" placeholder="Colle ton lien ou texte...">https://exemple.com</textarea>
+  <button class="lang" id="langBtn" type="button">عربي</button>
+  <h1 id="title">My QR Code</h1>
+  <textarea id="content" placeholder="Paste your link or text..."></textarea>
   <section class="preview"><div id="qrcode"></div></section>
-  <button class="save" id="saveBtn" type="button">Enregistrer PNG</button>
+  <button class="save" id="saveBtn" type="button">Save PNG</button>
 </main>
 
 <script>
 const i18n = {
-  fr: { title:"Mon QR Code", ph:"Colle ton lien ou texte...", save:"Enregistrer PNG", next:"EN", dir:"ltr" },
-  en: { title:"My QR Code", ph:"Paste your link or text...", save:"Save PNG", next:"عربي", dir:"ltr" },
-  ar: { title:"رمز QR الخاص بي", ph:"الصق الرابط أو النص هنا...", save:"تحميل PNG", next:"FR", dir:"rtl" }
+  fr: { title:"Mon QR Code", ph:"Colle ton lien ou texte...", ex:"https://exemple.com", save:"Enregistrer PNG", next:"EN", dir:"ltr" },
+  en: { title:"My QR Code", ph:"Paste your link or text...", ex:"https://example.com", save:"Save PNG", next:"عربي", dir:"ltr" },
+  ar: { title:"رمز QR الخاص بي", ph:"الصق الرابط أو النص هنا...", ex:"https://example.com", save:"تحميل PNG", next:"FR", dir:"rtl" }
 };
 const order = ['fr','en','ar'];
 let lang = 'en';
@@ -47,6 +47,9 @@ qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
 
 function applyLang(){
   const d = i18n[lang];
+  const examples = Object.values(i18n).map(x => x.ex);
+  const cur = t.value.trim();
+  if(cur === '' || examples.includes(cur)) t.value = d.ex;
   root.dir = d.dir;
   root.lang = lang;
   title.textContent = d.title;
